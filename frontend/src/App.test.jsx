@@ -40,9 +40,23 @@ describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
+    localStorage.setItem('token', 'test-token')
+    localStorage.setItem('user', JSON.stringify({
+      id: 1,
+      name: 'Test User',
+      role: 'user',
+    }))
     apiMock.get.mockImplementation((path) => Promise.resolve({
       data: path === '/api/events' ? events : [],
     }))
+  })
+
+  it('requires login before requesting the protected event list', () => {
+    localStorage.clear()
+    render(<App />)
+
+    expect(screen.getByText('Sign in to browse events')).toBeInTheDocument()
+    expect(apiMock.get).not.toHaveBeenCalled()
   })
 
   it('filters events by search, price range, and event date', async () => {

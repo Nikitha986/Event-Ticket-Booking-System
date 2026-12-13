@@ -487,6 +487,7 @@ def get_events(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     return find_upcoming_events(
         db,
@@ -510,6 +511,7 @@ def search_events(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     if start_date and end_date and normalise_datetime(start_date) > normalise_datetime(end_date):
         raise HTTPException(

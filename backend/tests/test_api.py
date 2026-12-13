@@ -132,8 +132,14 @@ def test_configured_admin_is_bootstrapped(monkeypatch):
 
 
 def test_event_listing_and_search_require_authentication():
-    assert client.get("/api/events").status_code == 403
-    assert client.get("/api/events/search").status_code == 403
+    assert client.get("/api/events").status_code == 401
+    assert client.get("/api/events/search").status_code == 401
+    register()
+    token = login()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    assert client.get("/api/events", headers=headers).status_code == 200
+    assert client.get("/api/events/search", headers=headers).status_code == 200
 
 
 def test_duplicate_registration():
@@ -212,6 +218,7 @@ def test_event_search_supports_text_and_price_range():
 
     response = client.get(
         "/api/events/search",
+        headers={"Authorization": f"Bearer {token}"},
         params={"venue": "bangalore", "min_price": 1000, "max_price": 2000},
     )
 
@@ -283,7 +290,10 @@ def test_booking_rejects_invalid_ticket_counts_without_changing_seats(tickets):
     )
 
     assert response.status_code == 422
-    event = client.get("/api/events").json()[0]
+    event = client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {token}"},
+    ).json()[0]
     assert event["available_seats"] == 10
 
 
@@ -306,7 +316,10 @@ def test_booking_rejects_event_that_has_already_started():
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Cannot book an event that has already started"
-    assert client.get("/api/events").json() == []
+    assert client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {token}"},
+    ).json() == []
 
 
 def test_user_can_view_bookings():
@@ -353,7 +366,7 @@ def test_user_can_cancel_booking():
     assert response.status_code == 200
     assert response.json()["status"] == "cancelled"
 
-    event = client.get("/api/events").json()[0]
+    event = client.get("/api/events", headers=headers).json()[0]
     assert event["available_seats"] == 10
 
 
@@ -378,7 +391,10 @@ def test_booking_cannot_be_cancelled_twice():
     )
 
     assert response.status_code == 400
-    assert client.get("/api/events").json()[0]["available_seats"] == 10
+    assert client.get(
+        "/api/events",
+        headers=headers,
+    ).json()[0]["available_seats"] == 10
 
 
 def test_only_booking_owner_can_cancel():
@@ -399,7 +415,10 @@ def test_only_booking_owner_can_cancel():
     )
 
     assert response.status_code == 403
-    assert client.get("/api/events").json()[0]["available_seats"] == 8
+    assert client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {second_token}"},
+    ).json()[0]["available_seats"] == 8
 
 
 def test_booking_cannot_be_cancelled_after_event_starts():

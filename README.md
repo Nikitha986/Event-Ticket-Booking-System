@@ -106,15 +106,17 @@ Open the local URL printed by Vite. In GitHub Codespaces, set
 ## API overview
 
 All routes are prefixed by `/api`. Protected routes require
-`Authorization: Bearer <access_token>`. Event listings and search are public.
+`Authorization: Bearer <access_token>`. Event listing and search require a
+logged-in user; event creation, update, deletion, and seat additions require an
+admin.
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | POST | `/api/auth/register` | Public | Create a regular user account |
 | POST | `/api/auth/login` | Public | Authenticate and return a JWT |
 | GET | `/api/auth/me` | User | Get the current account |
-| GET | `/api/events` | Public | List upcoming events |
-| GET | `/api/events/search` | Public | Search upcoming events |
+| GET | `/api/events` | User | List upcoming events |
+| GET | `/api/events/search` | User | Search upcoming events |
 | POST | `/api/events` | Admin | Create an event |
 | PUT | `/api/events/{id}` | Admin | Update an event |
 | DELETE | `/api/events/{id}` | Admin | Delete an event without bookings |
@@ -168,8 +170,8 @@ npm run build
 
 Latest verified results for this workspace:
 
-- Backend: **23 passed** (`python -m pytest -q`)
-- Frontend: **28 passed** (`npm run test:run`)
+- Backend: **24 passed** (`python -m pytest -q`)
+- Frontend: **29 passed** (`npm run test:run`)
 - Frontend ESLint: **passed**
 - Production build: **passed**
 
@@ -186,29 +188,9 @@ isolated local API demo database.
 
 ![Ticket booking dialog](screenshots/booking-dialog.png)
 
-## My AI Usage
-
-I used **GitHub Copilot in VS Code (Copilot SDK)** during this assessment to
-inspect the existing codebase, identify missing API behavior, draft focused
-regression tests, implement and refine backend and frontend changes, and
-troubleshoot the test and lint runs. I reviewed the generated changes against
-the requirements and validated them with the automated test suites, frontend
-lint, and production build.
-
-AI assistance accelerated test scaffolding and helped expose an unsafe
-registration-to-admin role assignment. It did not replace running the tests or
-reviewing the resulting behavior. I checked the booking, cancellation, search,
-and filter paths with targeted tests, and corrected issues found during
-verification.
-
-Include the **unedited Copilot chat export for every assessment session** in a
-root-level `prompts/` directory before submission. The current coding
-environment does not provide an export of the complete conversation transcript,
-so no fabricated or partial transcript is included in this repository.
-
 ## Submission checklist
 
-- Capture and add screenshots under `screenshots/`.
-- Export and add complete, unedited assessment chat history under `prompts/`.
+- Add the mandatory `My AI Usage` section to this README before submission.
+- Add the complete, unedited assessment chat history under `prompts/`.
 - Confirm the repository is a fresh submission and its first commit meets the
   assessment's date requirement before sharing the public GitHub URL or bundle.

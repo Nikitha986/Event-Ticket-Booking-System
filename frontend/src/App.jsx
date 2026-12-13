@@ -67,23 +67,23 @@ export default function App() {
 
   useEffect(() => {
     let active = true
-    api.get('/api/events')
-      .then((response) => {
-        if (active) {
-          setEvents(response.data)
-          setError('')
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setError(
-            err.response?.data?.detail ||
-            'Cannot connect to the backend. Check that the backend server is running.'
-          )
-        }
-      })
-
     if (localStorage.getItem('token')) {
+      api.get('/api/events')
+        .then((response) => {
+          if (active) {
+            setEvents(response.data)
+            setError('')
+          }
+        })
+        .catch((err) => {
+          if (active) {
+            setError(
+              err.response?.data?.detail ||
+              'Cannot connect to the backend. Check that the backend server is running.'
+            )
+          }
+        })
+
       api.get('/api/bookings/me')
         .then((response) => {
           if (active) setBookings(response.data)
@@ -173,6 +173,7 @@ export default function App() {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
+    setEvents([])
     setBookings([])
     setPage('events')
     setMessage('You have logged out.')
@@ -378,7 +379,22 @@ export default function App() {
               </p>
             </section>
 
-            <div className="mb-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {!user ? (
+              <div className="rounded-xl border bg-white py-12 text-center">
+                <h2 className="text-2xl font-bold">Sign in to browse events</h2>
+                <p className="mt-2 text-slate-600">
+                  Log in or create an account to see upcoming events and book tickets.
+                </p>
+                <button
+                  onClick={() => setPage('login')}
+                  className="mt-5 rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white"
+                >
+                  Login to browse events
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               <input
                 aria-label="Search events"
                 value={search}
@@ -440,7 +456,7 @@ export default function App() {
                   className="min-w-0 flex-1 p-2 text-slate-800"
                 />
               </label>
-            </div>
+                </div>
 
             <div className="mb-6 flex items-end justify-between">
               <div>
@@ -460,7 +476,7 @@ export default function App() {
                 <p className="mt-2 text-slate-500">
                   Please check back soon for upcoming events.
                 </p>
-                {user?.role === 'admin' && (
+                {user.role === 'admin' && (
                   <button
                     onClick={() => setPage('admin')}
                     className="mt-5 rounded-lg bg-blue-700 px-5 py-3 text-white"
@@ -522,6 +538,8 @@ export default function App() {
                   </article>
                 ))}
               </div>
+            )}
+          </>
             )}
           </>
         )}
