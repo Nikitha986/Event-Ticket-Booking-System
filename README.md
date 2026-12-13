@@ -1,195 +1,67 @@
 # Event Ticket Booking System
 
-A full-stack event discovery and ticket booking application. The React single-page
-app uses a FastAPI REST API backed by SQLAlchemy and a persistent SQLite database
-by default. PostgreSQL can be selected with `DATABASE_URL`.
+A full-stack event booking SPA built with React and Tailwind CSS, backed by a
+FastAPI REST API and a persistent SQLAlchemy database.
+
+**Live app:** https://nikitha986-event-ticket-booking-web.onrender.com
+
+**API docs:** https://nikitha986-event-ticket-booking-api.onrender.com/docs
 
 ## Features
 
-- Register and log in with signed JWT bearer tokens and Argon2 password hashes.
-- Browse upcoming events; search by name, venue, category, price, and date range.
-- Book one or more tickets, with availability checked and decremented by the API.
-- View bookings and cancel a confirmed booking before the event starts.
-- Admin tools to create, edit, and delete events, and add seats.
-- Booking records retain their ticket count, booking timestamp, status, and
-  booking-time total price.
-- Responsive React UI styled with Tailwind CSS.
-
-## Project layout
-
-```text
-backend/
-  app/
-    database.py       SQLAlchemy engine and session configuration
-    main.py           FastAPI routes, models, validation, and auth
-  tests/test_api.py   API and business-rule tests
-frontend/
-  src/App.jsx         SPA and application flows
-  src/services/api.js Axios client and bearer-token interceptor
-  src/**/*.test.jsx   UI component and application tests
-```
-
-## Requirements
-
-- Python 3.11 or newer
-- Node.js 20.19+ or 22.12+
-- npm
+- Register and log in using JWT authentication.
+- Browse and filter upcoming events by name, venue, category, price, and date.
+- Book tickets and view or cancel bookings before an event starts.
+- Admins can create, edit, and delete events, and add seats.
+- Prevent duplicate event codes, overbooking, and invalid or late cancellations.
+- Booking records retain their ticket count, booking time, status, and total price.
 
 ## Run locally
 
-### 1. Start the API
+Requirements: Python 3.11+, Node.js 20.19+ or 22.12+, and npm.
+
+### Backend
 
 ```bash
 cd backend
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-On Windows, activate the environment with `.venv\Scripts\activate`.
-
-Set a persistent JWT secret and optional bootstrap admin account before starting
-the API. The application generates a temporary random signing key if
-`SECRET_KEY` is omitted; tokens issued with that temporary key stop working
-after a restart.
-
-```bash
-export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 export ADMIN_EMAIL="admin@example.com"
-export ADMIN_PASSWORD="replace-with-a-strong-password"
-export FRONTEND_ORIGINS="https://your-frontend.example.com"
+export ADMIN_PASSWORD="choose-a-strong-password"
+export FRONTEND_ORIGINS="http://localhost:5173"
 uvicorn app.main:app --reload
 ```
 
-The configured admin account is created when the application starts. If the
-email already belongs to a user, startup grants that account the admin role.
-Without both `ADMIN_EMAIL` and `ADMIN_PASSWORD`, new registrations are regular
-users and no admin account is bootstrapped. Do not commit credentials or secrets.
-For deployment, set `FRONTEND_ORIGINS` to the exact public frontend origin (or a
-comma-separated list of origins) so the browser can call the API.
+The database defaults to persistent SQLite at `backend/event_booking.db`. Set
+`DATABASE_URL` to use PostgreSQL. Set a persistent `SECRET_KEY` for deployments;
+without one, a random development key is generated at startup. The configured
+admin account is created at startup; registrations do not grant admin access.
 
-By default, the API creates `backend/event_booking.db`. Set `DATABASE_URL` to
-use a different SQLAlchemy database URL, for example:
-
-```bash
-export DATABASE_URL="postgresql+psycopg://user:password@localhost:5432/event_booking"
-```
-
-Interactive API documentation is available at <http://localhost:8000/docs>.
-
-### 2. Start the frontend
+### Frontend
 
 In another terminal:
 
 ```bash
 cd frontend
 npm ci
+npm run dev
 ```
 
-Create `frontend/.env.local` with the API URL (the default is
-`http://localhost:8000`):
+The API defaults to `http://localhost:8000`. To change it, set
+`VITE_API_BASE_URL` in `frontend/.env.local`. API documentation is available at
+`http://localhost:8000/docs`.
 
-```dotenv
-VITE_API_BASE_URL=http://localhost:8000
-```
+## Tests
 
-Then start Vite:
-
-```bash
-npm run dev -- --host 0.0.0.0
-```
-
-Open the local URL printed by Vite. In GitHub Codespaces, set
-`VITE_API_BASE_URL` to the forwarded backend URL if the browser cannot reach
-`localhost:8000`.
-
-## Deploy for a free preview
-
-The root [`render.yaml`](./render.yaml) defines a Render free web service for
-FastAPI and a free Render static site for React. Both are configured to deploy
-automatically when a commit is pushed to `main`.
-
-1. Sign in to Render using the GitHub account that owns this repository,
-   `Nikitha986`, and authorize access to it.
-2. In Render, choose **New → Blueprint**, select
-   `Nikitha986/Event-Ticket-Booking-System`, and deploy the Blueprint from
-   `render.yaml`.
-3. Supply `DATABASE_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` when prompted.
-   `SECRET_KEY` is generated by Render. Do not commit these values or send them
-   in chat.
-4. `DATABASE_URL` must point to a **hosted PostgreSQL database**. A local SQLite
-   file cannot be reached by Render, and Render's free web service has ephemeral
-   storage. Use an existing hosted PostgreSQL database or create a free Neon
-   database and enter its connection string in Render. The backend adapts
-   standard `postgres://` and `postgresql://` URLs to the installed psycopg
-   driver.
-5. After both services deploy, open the static-site URL shown in Render. The
-   Blueprint sets the API URL and CORS origin to the service names in
-   `render.yaml`; update these values if Render assigns different URLs.
-
-The free Render API service spins down after inactivity, so its first request
-after a quiet period can take about a minute. Free hosting is suitable for a
-demo, not production. Render's free Postgres expires after 30 days, which is
-why this Blueprint expects an existing hosted database or an external provider.
-See [Render's free-tier limits](https://render.com/docs/free) and
-[Neon's plans](https://neon.com/pricing).
-
-## API overview
-
-All routes are prefixed by `/api`. Protected routes require
-`Authorization: Bearer <access_token>`. Event listing and search require a
-logged-in user; event creation, update, deletion, and seat additions require an
-admin.
-
-| Method | Path | Access | Purpose |
-|---|---|---|---|
-| POST | `/api/auth/register` | Public | Create a regular user account |
-| POST | `/api/auth/login` | Public | Authenticate and return a JWT |
-| GET | `/api/auth/me` | User | Get the current account |
-| GET | `/api/events` | User | List upcoming events |
-| GET | `/api/events/search` | User | Search upcoming events |
-| POST | `/api/events` | Admin | Create an event |
-| PUT | `/api/events/{id}` | Admin | Update an event |
-| DELETE | `/api/events/{id}` | Admin | Delete an event without bookings |
-| POST | `/api/events/{id}/book` | User | Book tickets |
-| POST | `/api/events/{id}/add-seats` | Admin | Increase event capacity |
-| GET | `/api/bookings/me` | User | List the current user's bookings |
-| POST | `/api/bookings/{id}/cancel` | Booking owner | Cancel before the event starts |
-
-Search accepts optional `search` (matches name, venue, or category), `name`,
-`venue`, `category`, `min_price`, `max_price`, `start_date`, and `end_date`
-query parameters. Dates use ISO 8601 datetimes, such as
-`2027-06-01T00:00:00Z`.
-
-Event writes require `event_code`, `name`, `category`, `venue`, `date`,
-`ticket_price`, and `available_seats`. Booking requests use
-`{"tickets": 2}`; seat additions use `{"seats": 50}`.
-
-## Business rules
-
-- Event codes are unique; duplicate codes return HTTP 409.
-- Ticket and seat counts are positive whole numbers; invalid booking requests do
-  not decrement availability.
-- Only future events can be booked. Booking quantity may not exceed available
-  seats.
-- Cancellation is restricted to the booking owner and is only allowed once,
-  before the event starts. Successful cancellation returns tickets to inventory.
-- A booking stores a ticket-price snapshot as its total, even if the event price
-  later changes.
-- Events with booking records cannot be deleted.
-- Registering an account never grants the admin role. Use the bootstrap
-  environment variables above to provision an administrator.
-
-## Tests and verification
-
-Run the backend tests:
+Run backend tests:
 
 ```bash
 cd backend
 python -m pytest -q
 ```
 
-Run frontend tests, lint, and a production build:
+Run frontend tests, lint, and production build:
 
 ```bash
 cd frontend
@@ -199,38 +71,28 @@ npm run lint
 npm run build
 ```
 
-Latest verified results for this workspace:
-
-- Backend: **28 passed** (`python -m pytest -q`)
-- Frontend: **29 passed** (`npm run test:run`)
-- Frontend ESLint: **passed**
-- Production build: **passed**
+Latest verified results: **28 backend tests passed**, **29 frontend tests
+passed**, lint passed, and production build passed.
 
 ## Screenshots
 
-The screenshots below were captured from the running frontend against the
-isolated local API demo database.
-
-### Event listing and filters
-
-![Upcoming events listing](screenshots/events.png)
-
-### Ticket booking dialog
+![Upcoming events](screenshots/events.png)
 
 ![Ticket booking dialog](screenshots/booking-dialog.png)
 
 ## My AI Usage
 
-I used ChatGPT and GitHub Copilot in VS Code while completing this assessment.
-The separate ChatGPT session is referenced by the public share link in
-[`prompts/chatgpt-share-link.txt`](./prompts/chatgpt-share-link.txt).
+I used ChatGPT and GitHub Copilot in VS Code during this assessment. I used AI
+to discuss the task, inspect the existing code, develop tests, implement and
+refine the backend and frontend, and troubleshoot build and test issues.
 
-I used Copilot in VS Code to inspect the existing project, identify gaps against
-the requirements, develop focused regression tests, implement and refine the
-backend and frontend, and troubleshoot test, lint, build, and deployment setup.
-I reviewed the changes and verified them with automated tests and live endpoint
-checks rather than relying on generated code without validation.
+AI assistance helped me iterate faster, especially when creating regression
+tests and debugging. I reviewed the changes and verified them with automated
+tests, linting, a production build, and live endpoint checks. I did not copy
+conversation transcripts into this README.
 
-AI assistance helped me move through test scaffolding and implementation more
-quickly and highlighted issues such as unsafe admin registration and missing
-authentication on event reads.
+## Deployment
+
+The app is deployed on Render. Services are configured to redeploy when changes
+are pushed to the `main` branch. The API uses a hosted PostgreSQL database.
+Deployment settings are in [`render.yaml`](./render.yaml).
