@@ -219,10 +219,25 @@ isolated local API demo database.
 
 ![Ticket booking dialog](screenshots/booking-dialog.png)
 
+## My AI Usage
+
+I used ChatGPT and GitHub Copilot in VS Code while completing this assessment.
+The separate ChatGPT session is referenced by the public share link in
+[`prompts/chatgpt-share-link.txt`](./prompts/chatgpt-share-link.txt).
+
+I used Copilot in VS Code to inspect the existing project, identify gaps against
+the requirements, develop focused regression tests, implement and refine the
+backend and frontend, and troubleshoot test, lint, build, and deployment setup.
+I reviewed the changes and verified them with automated tests and live endpoint
+checks rather than relying on generated code without validation.
+
+AI assistance helped me move through test scaffolding and implementation more
+quickly and highlighted issues such as unsafe admin registration and missing
+authentication on event reads. I still needed to review the code, test edge
+cases, and correct problems found during validation. No conversation transcript
+has been copied into this README.
+
 ## Submission checklist
 
-- Add the mandatory `My AI Usage` section to this README before submission.
-- Add complete, unedited chat history for every assessment AI session under
-  `prompts/` (public share links are accepted).
-- Confirm the repository is a fresh submission and its first commit meets the
-  assessment's date requirement before sharing the public GitHub URL or bundle.
+- Include complete, unedited chat history or public share links for every
+  assessment AI session under `prompts/`, as required by the assessment.
