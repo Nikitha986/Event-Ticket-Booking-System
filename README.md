@@ -175,9 +175,16 @@ Latest verified results for this workspace:
 
 ## Screenshots
 
-Add current screenshots of the running application to `screenshots/` before
-submission. Suggested captures: the event listing with filters, the booking
-dialog, My Bookings, and the admin dashboard. No screenshots are included yet.
+The screenshots below were captured from the running frontend against the
+isolated local API demo database.
+
+### Event listing and filters
+
+![Upcoming events listing](screenshots/events.png)
+
+### Ticket booking dialog
+
+![Ticket booking dialog](screenshots/booking-dialog.png)
 
 ## My AI Usage
 
