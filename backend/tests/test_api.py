@@ -131,6 +131,11 @@ def test_configured_admin_is_bootstrapped(monkeypatch):
     assert response.json()["user"]["role"] == "admin"
 
 
+def test_event_listing_and_search_require_authentication():
+    assert client.get("/api/events").status_code == 403
+    assert client.get("/api/events/search").status_code == 403
+
+
 def test_duplicate_registration():
     register()
     response = register()
