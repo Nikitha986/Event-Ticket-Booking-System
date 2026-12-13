@@ -8,7 +8,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.main import app, Event, User
-from app.database import Base, get_db
+from app.database import Base, get_db, normalise_database_url
 
 
 engine = create_engine(
@@ -42,6 +42,28 @@ def reset_database():
     Base.metadata.create_all(bind=engine)
     yield
     Base.metadata.drop_all(bind=engine)
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        (
+            "postgres://user:pass@db.example/app",
+            "postgresql+psycopg://user:pass@db.example/app",
+        ),
+        (
+            "postgresql://user:pass@db.example/app",
+            "postgresql+psycopg://user:pass@db.example/app",
+        ),
+        (
+            "postgresql+psycopg://user:pass@db.example/app",
+            "postgresql+psycopg://user:pass@db.example/app",
+        ),
+        ("sqlite:///./event_booking.db", "sqlite:///./event_booking.db"),
+    ],
+)
+def test_normalise_database_url(url, expected):
+    assert normalise_database_url(url) == expected
 
 
 def register(email="user@example.com"):
