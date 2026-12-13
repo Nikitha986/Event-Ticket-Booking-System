@@ -233,11 +233,4 @@ checks rather than relying on generated code without validation.
 
 AI assistance helped me move through test scaffolding and implementation more
 quickly and highlighted issues such as unsafe admin registration and missing
-authentication on event reads. I still needed to review the code, test edge
-cases, and correct problems found during validation. No conversation transcript
-has been copied into this README.
-
-## Submission checklist
-
-- Include complete, unedited chat history or public share links for every
-  assessment AI session under `prompts/`, as required by the assessment.
+authentication on event reads.
