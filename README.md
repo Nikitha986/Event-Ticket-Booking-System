@@ -222,6 +222,7 @@ isolated local API demo database.
 ## Submission checklist
 
 - Add the mandatory `My AI Usage` section to this README before submission.
-- Add the complete, unedited assessment chat history under `prompts/`.
+- Add complete, unedited chat history for every assessment AI session under
+  `prompts/` (public share links are accepted).
 - Confirm the repository is a fresh submission and its first commit meets the
   assessment's date requirement before sharing the public GitHub URL or bundle.
